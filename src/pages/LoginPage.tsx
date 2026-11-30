@@ -3,6 +3,7 @@ import DemoLogin from "../widgets/Login/DemoLogin";
 import LoginForm from "../widgets/LoginForm/LoginForm";
 import Page from "../layouts/Page";
 import React from "react";
+import { clearLinkStorage } from "../utils/storage-available";
 import config from "../config/config";
 import { storage } from "@nucleoidjs/webstorage";
 import { useEffect } from "react";
@@ -29,7 +30,7 @@ function LoginPage() {
     if (token()) {
       navigate("/");
     } else {
-      storage.clear();
+      clearLinkStorage();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);

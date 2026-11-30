@@ -7,10 +7,10 @@ import React from "react";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { alpha } from "@mui/material/styles";
+import { clearLinkStorage } from "../../utils/storage-available";
 import config from "../../config/config";
 import { logout } from "../../widgets/Login/amplifyAuth";
 import { motion } from "framer-motion";
-import { storage } from "@nucleoidjs/webstorage";
 import { useRouter } from "../../routes/hooks";
 import { useSettingsContext } from "../../components/settings";
 import { useUser } from "../../hooks/use-user";
@@ -32,7 +32,7 @@ export default function AccountPopover() {
     } catch (error) {
       console.error(error);
     } finally {
-      storage.clear();
+      clearLinkStorage();
       popover.onClose();
       router.replace("/login");
     }

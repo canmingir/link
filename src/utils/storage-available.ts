@@ -9,6 +9,16 @@ export function localStorageAvailable() {
   }
 }
 
+export function clearLinkStorage() {
+  if (!localStorageAvailable()) {
+    return;
+  }
+
+  Object.keys(window.localStorage)
+    .filter((key) => key.startsWith("link."))
+    .forEach((key) => window.localStorage.removeItem(key));
+}
+
 export function localStorageGetItem(key: string, defaultValue = "") {
   const storageAvailable = localStorageAvailable();
 
