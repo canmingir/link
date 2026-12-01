@@ -4,6 +4,7 @@ import LoginForm from "../widgets/LoginForm/LoginForm";
 import Page from "../layouts/Page";
 import React from "react";
 import config from "../config/config";
+import { clearStoragePreservingKeys } from "../utils/storage-available";
 import { storage } from "@nucleoidjs/webstorage";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -29,7 +30,7 @@ function LoginPage() {
     if (token()) {
       navigate("/");
     } else {
-      storage.clear();
+      clearStoragePreservingKeys();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);

@@ -20,3 +20,33 @@ export function localStorageGetItem(key: string, defaultValue = "") {
 
   return value;
 }
+
+export function resetProjectSelection() {
+  window.localStorage.removeItem("link.projectid");
+
+  Object.keys(window.localStorage).forEach((key) => {
+    if (key.endsWith(".landinglevel")) {
+      window.localStorage.setItem(key, "0");
+    }
+  });
+
+  window.dispatchEvent(new Event("storage"));
+}
+
+export function clearStoragePreservingKeys() {
+  const preserved: Record<string, string | null> = {};
+
+  Object.keys(window.localStorage).forEach((key) => {
+    if (key === "link.projectid" || key.endsWith(".landinglevel")) {
+      preserved[key] = window.localStorage.getItem(key);
+    }
+  });
+
+  window.localStorage.clear();
+
+  Object.entries(preserved).forEach(([key, value]) => {
+    if (value !== null) {
+      window.localStorage.setItem(key, value);
+    }
+  });
+}
