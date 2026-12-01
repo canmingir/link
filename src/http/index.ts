@@ -76,7 +76,7 @@ async function isDeletedProject(requestUrl: string) {
     (project: { id: string }) => project.id === projectId
   );
 
-  if (!stillExists) {
+  if (!stillExists && storage.get("link", "projectid") === projectId) {
     resetProjectSelection();
   }
   return !stillExists;

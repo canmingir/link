@@ -38,7 +38,7 @@ function ProjectBar() {
   const { appId, credentials } = config();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(435));
-  const { loading, projects, getProjects } = useProjects();
+  const { loading, projects, error, getProjects } = useProjects();
 
   const [projectCreated] = useEvent("PROJECT_CREATED", { project: null });
 
@@ -87,14 +87,14 @@ function ProjectBar() {
 
   useEffect(
     () => {
-      if (projects?.length === 0 && !loading) {
+      if (projects?.length === 0 && !loading && !error) {
         publish("PLATFORM", "PROJECT_BAR_DIALOG", {
           open: true,
         });
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projects, loading]
+    [projects, loading, error]
   );
 
   useEffect(
