@@ -55,6 +55,7 @@ export const computeFitTransform = ({
   minZoom = DEFAULT_MIN_ZOOM,
   maxZoom = DEFAULT_MAX_ZOOM,
   align = "center",
+  fixedZoom,
 }: {
   bounds: { x: number; y: number; width: number; height: number };
   containerWidth: number;
@@ -63,15 +64,20 @@ export const computeFitTransform = ({
   minZoom?: number;
   maxZoom?: number;
   align?: "center" | "start";
+  fixedZoom?: number;
 }): { zoom: number; offset: { x: number; y: number } } => {
   const availableWidth = Math.max(0, containerWidth - 2 * padding);
   const availableHeight = Math.max(0, containerHeight - 2 * padding);
 
-  const scaleX = bounds.width > 0 ? availableWidth / bounds.width : Infinity;
-  const scaleY = bounds.height > 0 ? availableHeight / bounds.height : Infinity;
-  const rawZoom = Math.min(scaleX, scaleY);
-
-  const zoom = clampZoomValue(rawZoom, minZoom, maxZoom);
+  let zoom: number;
+  if (fixedZoom !== undefined) {
+    zoom = fixedZoom;
+  } else {
+    const scaleX = bounds.width > 0 ? availableWidth / bounds.width : Infinity;
+    const scaleY = bounds.height > 0 ? availableHeight / bounds.height : Infinity;
+    const rawZoom = Math.min(scaleX, scaleY);
+    zoom = clampZoomValue(rawZoom, minZoom, maxZoom);
+  }
 
   const centerX = bounds.x + bounds.width / 2;
   const centerY = bounds.y + bounds.height / 2;
@@ -143,6 +149,7 @@ export const computeFitViewState = (
     minZoom,
     maxZoom,
     align,
+    fixedZoom,
   }: {
     zoom: number;
     offset: { x: number; y: number };
@@ -150,6 +157,7 @@ export const computeFitViewState = (
     minZoom: number;
     maxZoom: number;
     align: "center" | "start";
+    fixedZoom?: number;
   }
 ): { zoom: number; offset: { x: number; y: number } } | null => {
   if (!containerEl) return null;
@@ -164,5 +172,6 @@ export const computeFitViewState = (
     minZoom,
     maxZoom,
     align,
+    fixedZoom,
   });
 };

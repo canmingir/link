@@ -51,6 +51,7 @@ const FlowNode = forwardRef<FlowViewportHandle, FlowNodeProps>(
       fitViewMinZoom,
       fitViewMaxZoom,
       fitViewAlign,
+      fitViewFixedZoom,
       fitViewOnMount,
       fitViewOnResize,
       fitViewOnNodesChange,
@@ -106,6 +107,7 @@ const FlowNode = forwardRef<FlowViewportHandle, FlowNodeProps>(
           fitViewMinZoom={fitViewMinZoom}
           fitViewMaxZoom={fitViewMaxZoom}
           fitViewAlign={fitViewAlign}
+          fitViewFixedZoom={fitViewFixedZoom}
           fitViewOnMount={fitViewOnMount}
           fitViewOnResize={fitViewOnResize}
           fitViewOnNodesChange={fitViewOnNodesChange}

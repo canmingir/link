@@ -39,6 +39,7 @@ export const Flow = forwardRef<
     fitViewMinZoom,
     fitViewMaxZoom,
     fitViewAlign,
+    fitViewFixedZoom,
     fitViewOnMount,
     fitViewOnResize,
     fitViewOnNodesChange,
@@ -156,6 +157,7 @@ export const Flow = forwardRef<
         fitViewMinZoom={fitViewMinZoom}
         fitViewMaxZoom={fitViewMaxZoom}
         fitViewAlign={fitViewAlign}
+        fitViewFixedZoom={fitViewFixedZoom}
         fitViewOnMount={fitViewOnMount}
         fitViewOnResize={fitViewOnResize}
         fitViewOnNodesChange={fitViewOnNodesChange}
