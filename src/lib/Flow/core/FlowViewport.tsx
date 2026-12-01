@@ -65,6 +65,7 @@ export interface FlowViewportProps {
   fitViewMinZoom?: number;
   fitViewMaxZoom?: number;
   fitViewAlign?: FitAlign;
+  fitViewFixedZoom?: number;
   fitViewOnMount?: boolean;
   fitViewOnResize?: boolean;
   fitViewOnNodesChange?: boolean;
@@ -98,6 +99,7 @@ const FlowViewport = forwardRef<FlowViewportHandle, FlowViewportProps>(
       fitViewMinZoom = DEFAULT_FIT_VIEW_MIN_ZOOM,
       fitViewMaxZoom = DEFAULT_FIT_VIEW_MAX_ZOOM,
       fitViewAlign = "start",
+      fitViewFixedZoom,
       fitViewOnMount = false,
       fitViewOnResize = false,
       fitViewOnNodesChange = false,
@@ -172,7 +174,7 @@ const FlowViewport = forwardRef<FlowViewportHandle, FlowViewportProps>(
     }, [centered, usesFitView]);
 
     const runFitView = useCallback(
-      (options: FitViewOptions = {}) => {
+      (options: FitViewOptions = {}): boolean => {
         const fit = computeFitViewState(containerRef.current, {
           zoom,
           offset,
@@ -180,10 +182,12 @@ const FlowViewport = forwardRef<FlowViewportHandle, FlowViewportProps>(
           minZoom: options.minZoom ?? fitViewMinZoom,
           maxZoom: options.maxZoom ?? fitViewMaxZoom,
           align: options.align ?? fitViewAlign,
+          fixedZoom: options.fixedZoom ?? fitViewFixedZoom,
         });
-        if (!fit) return;
+        if (!fit) return false;
         setZoom(fit.zoom);
         setOffset(fit.offset);
+        return true;
       },
       [
         zoom,
@@ -192,6 +196,7 @@ const FlowViewport = forwardRef<FlowViewportHandle, FlowViewportProps>(
         fitViewMinZoom,
         fitViewMaxZoom,
         fitViewAlign,
+        fitViewFixedZoom,
       ]
     );
 
@@ -249,8 +254,25 @@ const FlowViewport = forwardRef<FlowViewportHandle, FlowViewportProps>(
     useEffect(() => {
       if (!fitViewOnMount || didFitOnMountRef.current || !hasPositions) return;
 
-      didFitOnMountRef.current = true;
-      runFitViewRef.current();
+      let frame: number | null = null;
+      let attempts = 0;
+      const maxAttempts = 30;
+
+      const tryFit = () => {
+        attempts += 1;
+        const didFit = runFitViewRef.current();
+        if (didFit || attempts >= maxAttempts) {
+          didFitOnMountRef.current = true;
+          return;
+        }
+        frame = requestAnimationFrame(tryFit);
+      };
+
+      tryFit();
+
+      return () => {
+        if (frame) cancelAnimationFrame(frame);
+      };
     }, [fitViewOnMount, hasPositions]);
 
     useEffect(() => {

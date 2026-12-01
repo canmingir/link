@@ -38,6 +38,7 @@ export const FlowBoard = forwardRef<
     fitViewMinZoom?: number;
     fitViewMaxZoom?: number;
     fitViewAlign?: FitAlign;
+    fitViewFixedZoom?: number;
     fitViewOnMount?: boolean;
     fitViewOnResize?: boolean;
     fitViewOnNodesChange?: boolean;
@@ -59,6 +60,7 @@ export const FlowBoard = forwardRef<
     fitViewMinZoom,
     fitViewMaxZoom,
     fitViewAlign,
+    fitViewFixedZoom,
     fitViewOnMount,
     fitViewOnResize,
     fitViewOnNodesChange,
@@ -109,6 +111,7 @@ export const FlowBoard = forwardRef<
         fitViewMinZoom={fitViewMinZoom}
         fitViewMaxZoom={fitViewMaxZoom}
         fitViewAlign={fitViewAlign}
+        fitViewFixedZoom={fitViewFixedZoom}
         fitViewOnMount={fitViewOnMount}
         fitViewOnResize={fitViewOnResize}
         fitViewOnNodesChange={fitViewOnNodesChange}
