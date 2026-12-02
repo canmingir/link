@@ -45,17 +45,21 @@ async function doRefresh() {
   const { appId } = config();
   const projectId = storage.get("link", "projectid");
   const identityProvider = storage.get("link", "identityprovider");
+  const refreshToken = storage.get("link", "refreshtoken");
 
-  const { data } = await oauth.post("/oauth", {
-    refreshToken: storage.get("link", "refreshtoken"),
-    appId,
-    projectId,
-    identityProvider,
-    ...(identityProvider === "DEMO" && {
-      username: "admin",
-      password: "admin",
-    }),
-  });
+  const { data } =
+    identityProvider === "SAML"
+      ? await oauth.post("/saml/refresh", { refreshToken })
+      : await oauth.post("/oauth", {
+          refreshToken,
+          appId,
+          projectId,
+          identityProvider,
+          ...(identityProvider === "DEMO" && {
+            username: "admin",
+            password: "admin",
+          }),
+        });
 
   storage.set("link", "accesstoken", data.accessToken);
   if (data.refreshToken) {
