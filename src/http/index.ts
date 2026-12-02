@@ -2,6 +2,7 @@ import axios from "axios";
 import config from "../config/config";
 import oauth from "./oauth";
 import { publish } from "@nucleoidai/react-event";
+import { resetProjectSelection } from "../utils/storage-available";
 import { storage } from "@nucleoidjs/webstorage";
 
 const instance = axios.create({
@@ -42,7 +43,7 @@ function processQueue(error: unknown, token: string | null = null) {
 }
 
 async function doRefresh() {
-  const { appId } = config();
+  const { appId, credentials } = config();
   const projectId = storage.get("link", "projectid");
   const identityProvider = storage.get("link", "identityprovider");
   const refreshToken = storage.get("link", "refreshtoken");
@@ -56,8 +57,8 @@ async function doRefresh() {
           projectId,
           identityProvider,
           ...(identityProvider === "DEMO" && {
-            username: "admin",
-            password: "admin",
+            username: credentials?.username,
+            password: credentials?.password,
           }),
         });
 
@@ -66,6 +67,23 @@ async function doRefresh() {
     storage.set("link", "refreshtoken", data.refreshToken);
   }
   return data.accessToken;
+}
+
+async function isDeletedProject(requestUrl: string) {
+  const projectId = requestUrl.match(/\/projects\/([^/]+)/)?.[1];
+  if (!projectId) {
+    return false;
+  }
+
+  const { data: projects } = await instance.get("/projects");
+  const stillExists = projects.some(
+    (project: { id: string }) => project.id === projectId
+  );
+
+  if (!stillExists && storage.get("link", "projectid") === projectId) {
+    resetProjectSelection();
+  }
+  return !stillExists;
 }
 
 instance.interceptors.response.use(
@@ -135,13 +153,20 @@ instance.interceptors.response.use(
           severity: "warning",
         });
         break;
-      case 404:
-        publish("GLOBAL_MESSAGE_POSTED", {
-          status: true,
-          message: "NOT FOUND",
-          severity: "warning",
-        });
+      case 404: {
+        const isStale = await isDeletedProject(
+          originalRequest?.url || ""
+        ).catch(() => false);
+
+        if (!isStale) {
+          publish("GLOBAL_MESSAGE_POSTED", {
+            status: true,
+            message: "NOT FOUND",
+            severity: "warning",
+          });
+        }
         break;
+      }
       case 500:
         publish("GLOBAL_MESSAGE_POSTED", {
           status: true,

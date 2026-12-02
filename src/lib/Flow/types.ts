@@ -47,6 +47,7 @@ export interface FitViewOptions {
   minZoom?: number;
   maxZoom?: number;
   align?: FitAlign;
+  fixedZoom?: number;
 }
 
 export interface SetCenterOptions {

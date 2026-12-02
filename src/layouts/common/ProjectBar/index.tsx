@@ -19,6 +19,7 @@ import { getIconifyUrl } from "../../../utils/iconify-url";
 import match from "autosuggest-highlight/match";
 import oauth from "../../../http/oauth";
 import parse from "autosuggest-highlight/parse";
+import { resetProjectSelection } from "../../../utils/storage-available";
 import { useBoolean } from "../../../hooks/use-boolean";
 import { useEffect } from "react";
 import { useEventListener } from "../../../hooks/use-event-listener";
@@ -34,10 +35,10 @@ import { useMediaQuery, useTheme } from "@mui/material";
 
 function ProjectBar() {
   const label = config().template?.projectBar?.label;
-  const { appId } = config();
+  const { appId, credentials } = config();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(435));
-  const { loading, projects, getProjects } = useProjects();
+  const { loading, projects, error, getProjects } = useProjects();
 
   const [projectCreated] = useEvent("PROJECT_CREATED", { project: null });
 
@@ -67,7 +68,16 @@ function ProjectBar() {
 
   useEffect(
     () => {
-      if (!selectedProjectId && projects?.length > 0) {
+      if (!projects?.length) {
+        return;
+      }
+
+      if (!selectedProjectId) {
+        search.onTrue();
+      } else if (
+        !projects.some((project) => project.id === selectedProjectId)
+      ) {
+        resetProjectSelection();
         search.onTrue();
       }
     },
@@ -77,14 +87,14 @@ function ProjectBar() {
 
   useEffect(
     () => {
-      if (projects?.length === 0 && !loading) {
+      if (projects?.length === 0 && !loading && !error) {
         publish("PLATFORM", "PROJECT_BAR_DIALOG", {
           open: true,
         });
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [projects]
+    [projects, loading, error]
   );
 
   useEffect(
@@ -123,8 +133,8 @@ function ProjectBar() {
     };
 
     if (identityProvider === "DEMO") {
-      payload.username = "admin";
-      payload.password = "admin";
+      payload.username = credentials?.username;
+      payload.password = credentials?.password;
     } else {
       payload.refreshToken = storage.get("link", "refreshtoken");
     }
