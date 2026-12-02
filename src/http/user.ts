@@ -198,30 +198,28 @@ instance.getPermittedUsers = async () => {
 
     const currentUser = await instance.getUserDetails();
 
-    return uniqueUserIds
-      .filter((id) => !UUID_REGEX.test(id))
-      .map(
-        (
-          id
-        ): {
-          id: string;
-          identityProvider: string;
-          name: string;
-          displayName: string | null;
-          avatarUrl: string | null;
-          email: string | null;
-        } =>
-          id === currentUserId && currentUser
-            ? currentUser
-            : {
-                id: String(id),
-                identityProvider: "SAML",
-                name: "SAML User",
-                displayName: null,
-                avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${id}`,
-                email: null,
-              }
-      );
+    return uniqueUserIds.map(
+      (
+        id
+      ): {
+        id: string;
+        identityProvider: string;
+        name: string;
+        displayName: string | null;
+        avatarUrl: string | null;
+        email: string | null;
+      } =>
+        id === currentUserId && currentUser
+          ? currentUser
+          : {
+              id: String(id),
+              identityProvider: "SAML",
+              name: "SAML User",
+              displayName: null,
+              avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${id}`,
+              email: null,
+            }
+    );
   }
 
   return [];
