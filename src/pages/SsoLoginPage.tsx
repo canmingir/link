@@ -28,13 +28,12 @@ function SsoLoginPage() {
       storage.set("link", "projectid", projectId);
     }
 
-    const params = new URLSearchParams({
-      appId,
-      projectId,
-      tenant: tenantKey.trim(),
-    });
+    const redirectUrl = new URL(loginUrl);
+    redirectUrl.searchParams.set("appId", appId);
+    redirectUrl.searchParams.set("projectId", projectId);
+    redirectUrl.searchParams.set("tenant", tenantKey.trim());
 
-    window.location.href = `${loginUrl}?${params.toString()}`;
+    window.location.href = redirectUrl.toString();
   };
 
   return (
