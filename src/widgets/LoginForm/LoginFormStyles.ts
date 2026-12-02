@@ -39,5 +39,9 @@ const LoginFormStyles = {
     backgroundColor: "#0077b5",
     color: "#f4f4f4",
   },
+  ssoButtonStyle: {
+    margin: "0.5rem 0 1rem",
+    width: "100%",
+  },
 };
 export default LoginFormStyles;
