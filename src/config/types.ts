@@ -45,6 +45,9 @@ export type MainConfig = {
       response_type: string;
       userUrl: string;
     };
+    saml?: {
+      loginUrl: string;
+    };
   };
 };
 

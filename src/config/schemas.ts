@@ -51,6 +51,9 @@ export const ConfigSchema = Joi.object({
       response_type: Joi.string().required(),
       userUrl: Joi.string().uri().required(),
     }).optional(),
+    saml: Joi.object({
+      loginUrl: Joi.string().uri().required(),
+    }).optional(),
   }).optional(),
 }).required();
 

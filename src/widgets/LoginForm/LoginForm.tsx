@@ -5,6 +5,7 @@ import config from "../../config/config";
 
 import { Box, Divider, Link as MuiLink, Typography } from "@mui/material";
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface OAuthConfig {
   redirectUri: string;
@@ -32,6 +33,7 @@ interface LoginFormProps {
 
 function LoginForm(_props?: LoginFormProps) {
   const { name, project = {}, credentials } = config();
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,6 +96,8 @@ function LoginForm(_props?: LoginFormProps) {
         onGithub={() => handleOAuthLogin({ ...project.github }, "github")}
         linkedinEnable={!!project.linkedin}
         onLinkedin={() => handleOAuthLogin({ ...project.linkedin }, "linkedin")}
+        ssoEnable={!!project.saml}
+        onSso={() => navigate("/sso")}
       />
     </>
   );

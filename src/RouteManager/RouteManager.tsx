@@ -3,6 +3,8 @@ import CompactLayout from "../layouts/CompactLayout";
 import ConfigError from "../pages/ConfigError";
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/404";
+import SsoCallback from "../pages/SsoCallback";
+import SsoLoginPage from "../pages/SsoLoginPage";
 import classicLoginLayout from "../layouts/auth/classic";
 import config from "../config/config";
 import modernLoginLayout from "../layouts/auth/modern";
@@ -62,7 +64,14 @@ export default function RouteManager({ routes }: { routes: AppRoute[] }) {
             >
               <Route index element={<LoginPage />} />
             </Route>
+            <Route
+              path="/sso"
+              element={<LoginLayout image={loginConfig.image} />}
+            >
+              <Route index element={<SsoLoginPage />} />
+            </Route>
             <Route path="/callback" element={<Callback />} />
+            <Route path="/sso/callback" element={<SsoCallback />} />
           </>
         )}
 
