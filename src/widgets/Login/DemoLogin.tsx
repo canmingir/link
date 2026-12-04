@@ -1,4 +1,5 @@
 import config from "../../config/config";
+import { publish } from "@nucleoidai/react-event";
 import { storage } from "@nucleoidjs/webstorage";
 import { useNavigate } from "react-router-dom";
 
@@ -23,41 +24,51 @@ export default function DemoLogin() {
   const projectBar = template?.projectBar;
 
   async function handleLogin() {
-    const requestUrl = credentials?.requestUrl || "/api/oauth";
+    try {
+      const requestUrl = credentials?.requestUrl || "/api/oauth";
 
-    let projectId;
-    const defaultProjectId = "05708cf7-b9bf-4209-95fe-68d9138d2032";
+      let projectId;
+      const defaultProjectId = "05708cf7-b9bf-4209-95fe-68d9138d2032";
 
-    if (projectBar) {
-      projectId = storage.get("link", "projectid");
-    } else {
-      projectId = defaultProjectId;
+      if (projectBar) {
+        projectId = storage.get("link", "projectid");
+      } else {
+        projectId = defaultProjectId;
+      }
+
+      const res = await fetch(requestUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(projectId && { projectId }),
+          appId: appId,
+          username,
+          password,
+          identityProvider: "DEMO",
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Incorrect username or password.");
+      }
+
+      const data = await res.json();
+
+      storage.set("link", "accesstoken", data.accessToken);
+      storage.set("link", "refreshtoken", data.refreshToken);
+      storage.set("link", "identityprovider", "DEMO");
+      if (projectId) {
+        storage.set("link", "projectid", projectId);
+      }
+
+      navigate("/");
+    } catch (e) {
+      publish("GLOBAL_MESSAGE_POSTED", {
+        status: true,
+        message: (e instanceof Error ? e.message : "") || "Login failed",
+        severity: "error",
+      });
     }
-
-    const res = await fetch(requestUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...(projectId && { projectId }),
-        appId: appId,
-        username,
-        password,
-        identityProvider: "DEMO",
-      }),
-    });
-
-    if (!res.ok) throw new Error("Demo login failed");
-
-    const data = await res.json();
-
-    storage.set("link", "accesstoken", data.accessToken);
-    storage.set("link", "refreshtoken", data.refreshToken);
-    storage.set("link", "identityprovider", "DEMO");
-    if (projectId) {
-      storage.set("link", "projectid", projectId);
-    }
-
-    navigate("/");
   }
 
   return (
