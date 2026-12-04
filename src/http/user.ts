@@ -185,6 +185,43 @@ instance.getPermittedUsers = async () => {
       );
   }
 
+  if (identityProvider?.toUpperCase() === "SAML") {
+    const accessToken = await storage.get("link", "accesstoken");
+    let currentUserId = null;
+
+    try {
+      const decoded = jwtDecode(accessToken as string);
+      currentUserId = decoded.sub;
+    } catch {
+      // ignore invalid/missing access token
+    }
+
+    const currentUser = await instance.getUserDetails();
+
+    return uniqueUserIds.map(
+      (
+        id
+      ): {
+        id: string;
+        identityProvider: string;
+        name: string;
+        displayName: string | null;
+        avatarUrl: string | null;
+        email: string | null;
+      } =>
+        id === currentUserId && currentUser
+          ? currentUser
+          : {
+              id: String(id),
+              identityProvider: "SAML",
+              name: "SAML User",
+              displayName: null,
+              avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${id}`,
+              email: null,
+            }
+    );
+  }
+
   return [];
 };
 

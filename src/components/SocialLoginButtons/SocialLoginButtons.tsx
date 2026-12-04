@@ -1,7 +1,7 @@
 import { Button } from "@mui/material";
 import styles from "../../widgets/LoginForm/LoginFormStyles";
 
-import { GitHub, Google, LinkedIn } from "@mui/icons-material";
+import { GitHub, Google, LinkedIn, VpnKey } from "@mui/icons-material";
 
 const SocialLoginButtons = ({
   googleEnable,
@@ -10,6 +10,8 @@ const SocialLoginButtons = ({
   onGithub,
   linkedinEnable,
   onLinkedin,
+  ssoEnable,
+  onSso,
 }: {
   googleEnable?: boolean;
   onGoogle?: () => void;
@@ -17,6 +19,8 @@ const SocialLoginButtons = ({
   onGithub?: () => void;
   linkedinEnable?: boolean;
   onLinkedin?: () => void;
+  ssoEnable?: boolean;
+  onSso?: () => void;
 }) => {
   return (
     <>
@@ -52,6 +56,17 @@ const SocialLoginButtons = ({
           onClick={onLinkedin}
         >
           Continue with LinkedIn
+        </Button>
+      )}
+      {ssoEnable && (
+        <Button
+          startIcon={<VpnKey />}
+          data-cy="sso-login-button"
+          variant="contained"
+          sx={styles.ssoButtonStyle}
+          onClick={onSso}
+        >
+          Continue with SSO
         </Button>
       )}
     </>
