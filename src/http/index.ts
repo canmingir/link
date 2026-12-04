@@ -56,10 +56,6 @@ async function doRefresh() {
           appId,
           projectId,
           identityProvider,
-          ...(identityProvider === "DEMO" && {
-            username: credentials?.username,
-            password: credentials?.password,
-          }),
         });
 
   storage.set("link", "accesstoken", data.accessToken);
