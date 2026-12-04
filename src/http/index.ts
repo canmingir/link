@@ -43,7 +43,7 @@ function processQueue(error: unknown, token: string | null = null) {
 }
 
 async function doRefresh() {
-  const { appId, credentials } = config();
+  const { appId } = config();
   const projectId = storage.get("link", "projectid");
   const identityProvider = storage.get("link", "identityprovider");
   const refreshToken = storage.get("link", "refreshtoken");
@@ -56,10 +56,6 @@ async function doRefresh() {
           appId,
           projectId,
           identityProvider,
-          ...(identityProvider === "DEMO" && {
-            username: credentials?.username,
-            password: credentials?.password,
-          }),
         });
 
   storage.set("link", "accesstoken", data.accessToken);
