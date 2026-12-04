@@ -35,7 +35,7 @@ import { useMediaQuery, useTheme } from "@mui/material";
 
 function ProjectBar() {
   const label = config().template?.projectBar?.label;
-  const { appId, credentials } = config();
+  const { appId } = config();
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down(435));
   const { loading, projects, error, getProjects } = useProjects();
@@ -130,14 +130,8 @@ function ProjectBar() {
       appId,
       projectId,
       identityProvider,
+      refreshToken: storage.get("link", "refreshtoken"),
     };
-
-    if (identityProvider === "DEMO") {
-      payload.username = credentials?.username;
-      payload.password = credentials?.password;
-    } else {
-      payload.refreshToken = storage.get("link", "refreshtoken");
-    }
 
     const request = oauth.post("/oauth", payload);
 
