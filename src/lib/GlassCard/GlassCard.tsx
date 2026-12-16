@@ -12,9 +12,20 @@ import {
   Divider,
 } from "@mui/material";
 
-const GlassCard = ({ children, sx = {}, ...props }: CardProps) => {
-  const theme = useTheme();
+const NARROW_WIDTH = 600;
+const WIDE_WIDTH = 900;
 
+const modeWidth = {
+  narrow: NARROW_WIDTH,
+  wide: WIDE_WIDTH,
+};
+const GlassCard = ({
+  children,
+  sx = {},
+  mode = "narrow",
+  ...props
+}: CardProps & { mode?: "narrow" | "wide" }) => {
+  const theme = useTheme();
   return (
     <Card
       sx={{
@@ -25,6 +36,9 @@ const GlassCard = ({ children, sx = {}, ...props }: CardProps) => {
         border: `1px solid ${theme.palette.divider}`,
         borderRadius: 2,
         overflow: "hidden",
+        width: modeWidth[mode],
+        maxWidth: "100%",
+        transition: "width 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
         ...sx,
       }}
       {...props}
