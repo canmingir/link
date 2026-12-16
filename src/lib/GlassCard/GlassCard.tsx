@@ -12,10 +12,13 @@ import {
   Divider,
 } from "@mui/material";
 
-const modeBreakpoint = {
-  narrow: "sm",
-  wide: "md",
-} as const;
+const NARROW_WIDTH = 600;
+const WIDE_WIDTH = 900;
+
+const modeWidth = {
+  narrow: NARROW_WIDTH,
+  wide: WIDE_WIDTH,
+};
 const GlassCard = ({
   children,
   sx = {},
@@ -33,7 +36,7 @@ const GlassCard = ({
         border: `1px solid ${theme.palette.divider}`,
         borderRadius: 2,
         overflow: "hidden",
-        width: theme.breakpoints.values[modeBreakpoint[mode]],
+        width: modeWidth[mode],
         maxWidth: "100%",
         transition: "width 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
         ...sx,
