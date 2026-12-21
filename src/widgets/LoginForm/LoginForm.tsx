@@ -2,6 +2,7 @@ import NucleoidLoginForm from "../../components/NucleoidLoginForm";
 import SocialLoginButtons from "../../components/SocialLoginButtons";
 import Stack from "@mui/material/Stack";
 import config from "../../config/config";
+import { storage } from "@nucleoidjs/webstorage";
 
 import { Box, Divider, Link as MuiLink, Typography } from "@mui/material";
 import React, { useState } from "react";
@@ -23,6 +24,28 @@ const handleOAuthLogin = (
   });
   const encodedState = encodeURIComponent(state);
   window.location.href = `${authUrl}?client_id=${clientId}&scope=${scope}&response_type=code&redirect_uri=${redirectUri}&state=${encodedState}`;
+};
+
+const handleGoogleLogin = (
+  google: { loginUrl?: string } & Partial<OAuthConfig>
+) => {
+  if (!google.loginUrl) {
+    handleOAuthLogin(google, "google");
+    return;
+  }
+
+  const { appId, template } = config();
+  const url = new URL(google.loginUrl, window.location.origin);
+  const projectId = template?.projectBar
+    ? storage.get("link", "projectid")
+    : null;
+
+  url.searchParams.set("appId", appId);
+  if (projectId) {
+    url.searchParams.set("projectId", String(projectId));
+  }
+
+  window.location.href = url.toString();
 };
 
 interface LoginFormProps {
@@ -91,7 +114,7 @@ function LoginForm(_props?: LoginFormProps) {
       )}
       <SocialLoginButtons
         googleEnable={!!project.google}
-        onGoogle={() => handleOAuthLogin({ ...project.google }, "google")}
+        onGoogle={() => handleGoogleLogin({ ...project.google })}
         githubEnable={!!project.github}
         onGithub={() => handleOAuthLogin({ ...project.github }, "github")}
         linkedinEnable={!!project.linkedin}

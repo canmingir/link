@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useEffect, useRef } from "react";
 
-function SsoCallback() {
+function SsoCallback({ provider = "SAML" }: { provider?: "SAML" | "GOOGLE" }) {
   const { name } = config();
   const location = useLocation();
   const navigate = useNavigate();
@@ -44,14 +44,14 @@ function SsoCallback() {
       hasProcessed.current = true;
 
       oauth
-        .post("/saml/token", { code })
+        .post(`/${provider.toLowerCase()}/token`, { code })
         .then(({ data }) => {
           const accessToken = data.accessToken;
           const refreshToken = data.refreshToken;
 
           storage.set("link", "accesstoken", accessToken);
           storage.set("link", "refreshtoken", refreshToken);
-          storage.set("link", "identityprovider", "SAML");
+          storage.set("link", "identityprovider", provider);
 
           publish("LOGIN", { data: data });
 
