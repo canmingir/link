@@ -72,6 +72,10 @@ export default function RouteManager({ routes }: { routes: AppRoute[] }) {
             </Route>
             <Route path="/callback" element={<Callback />} />
             <Route path="/sso/callback" element={<SsoCallback />} />
+            <Route
+              path="/google/callback"
+              element={<SsoCallback provider="GOOGLE" />}
+            />
           </>
         )}
 

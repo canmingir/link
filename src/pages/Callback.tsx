@@ -63,7 +63,7 @@ function Callback() {
       const providerConfigs: Record<string, typeof github> = {
         GITHUB: github,
         LINKEDIN: linkedin,
-        GOOGLE: google,
+        GOOGLE: google && "authUrl" in google ? google : undefined,
       };
 
       const providerConfig = identityProvider

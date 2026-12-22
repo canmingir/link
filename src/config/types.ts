@@ -27,14 +27,18 @@ export type MainConfig = {
       response_type: string;
       userUrl: string;
     };
-    google?: {
-      authUrl: string;
-      clientId: string;
-      redirectUri: string;
-      scope: string;
-      response_type: string;
-      userUrl: string;
-    };
+    google?:
+      | {
+          loginUrl: string;
+        }
+      | {
+          authUrl: string;
+          clientId: string;
+          redirectUri: string;
+          scope: string;
+          response_type: string;
+          userUrl: string;
+        };
     linkedin?: {
       authUrl: string;
       clientId: string;

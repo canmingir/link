@@ -7,13 +7,15 @@ import config from "../config/config";
 import { clearStoragePreservingKeys } from "../utils/storage-available";
 import { storage } from "@nucleoidjs/webstorage";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 
-import { Box, Stack, Typography, alpha } from "@mui/material";
+import { Alert, Box, Stack, Typography, alpha } from "@mui/material";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 function LoginPage() {
   const { name, template, credentials } = config();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const error = searchParams.get("error");
 
   function token() {
     if (
@@ -90,6 +92,12 @@ function LoginPage() {
           }}
         />
       </Stack>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
 
       {credentials?.provider === "COGNITO" && <CognitoLogin />}
       {credentials?.provider === "DEMO" && <DemoLogin />}

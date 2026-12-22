@@ -27,14 +27,21 @@ export const ConfigSchema = Joi.object({
       response_type: Joi.string().required(),
       userUrl: Joi.string().uri().required(),
     }).optional(),
-    google: Joi.object({
-      authUrl: Joi.string().uri().required(),
-      clientId: Joi.string().required(),
-      redirectUri: Joi.string().uri().required(),
-      scope: Joi.string().required(),
-      response_type: Joi.string().required(),
-      userUrl: Joi.string().uri().required(),
-    }).optional(),
+    google: Joi.alternatives()
+      .try(
+        Joi.object({
+          loginUrl: Joi.string().uri({ allowRelative: true }).required(),
+        }),
+        Joi.object({
+          authUrl: Joi.string().uri().required(),
+          clientId: Joi.string().required(),
+          redirectUri: Joi.string().uri().required(),
+          scope: Joi.string().required(),
+          response_type: Joi.string().required(),
+          userUrl: Joi.string().uri().required(),
+        })
+      )
+      .optional(),
     linkedin: Joi.object({
       authUrl: Joi.string().uri().required(),
       clientId: Joi.string().required(),

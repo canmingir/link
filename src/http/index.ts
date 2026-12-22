@@ -42,21 +42,33 @@ function processQueue(error: unknown, token: string | null = null) {
   failedQueue = [];
 }
 
-async function doRefresh() {
-  const { appId } = config();
-  const projectId = storage.get("link", "projectid");
-  const identityProvider = storage.get("link", "identityprovider");
-  const refreshToken = storage.get("link", "refreshtoken");
+function usesServerGoogleLogin() {
+  const google = config().project?.google;
+  return !!google && "loginUrl" in google;
+}
 
-  const { data } =
-    identityProvider === "SAML"
-      ? await oauth.post("/saml/refresh", { refreshToken })
-      : await oauth.post("/oauth", {
-          refreshToken,
-          appId,
-          projectId,
-          identityProvider,
-        });
+function requestRefresh(refreshToken: string) {
+  const identityProvider = storage.get("link", "identityprovider");
+
+  if (identityProvider === "SAML") {
+    return oauth.post("/saml/refresh", { refreshToken });
+  }
+
+  if (identityProvider === "GOOGLE" && usesServerGoogleLogin()) {
+    return oauth.post("/google/refresh", { refreshToken });
+  }
+
+  return oauth.post("/oauth", {
+    refreshToken,
+    appId: config().appId,
+    projectId: storage.get("link", "projectid"),
+    identityProvider,
+  });
+}
+
+async function doRefresh() {
+  const refreshToken = storage.get("link", "refreshtoken");
+  const { data } = await requestRefresh(refreshToken);
 
   storage.set("link", "accesstoken", data.accessToken);
   if (data.refreshToken) {
